@@ -1,0 +1,96 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Raw Materials & Stock{% endblock %}
+{% block content %}
+
+<div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 1rem;">
+  <p style="color: var(--muted); margin:0;">Track fabric, buttons, thread and other materials, plus ready-made stock counts.</p>
+  <div style="display:flex; gap:0.6rem;">
+    <a href="{{ url_for('admin_inventory_movements') }}" class="btn btn-secondary btn-sm">View Movement Log</a>
+    <a href="{{ url_for('admin_material_new') }}" class="btn btn-primary btn-sm">+ Add Raw Material</a>
+  </div>
+</div>
+
+<h3>Raw materials</h3>
+{% if materials %}
+<div class="table-wrap" style="margin-bottom: 2rem;">
+<table>
+  <thead><tr>
+    <th>Material</th><th>Stock</th><th>Unit</th><th>Low-stock alert at</th><th>Status</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for m in materials %}
+    <tr>
+      <td>{{ m.name }}</td>
+      <td class="mono">{{ "%.1f"|format(m.quantity_in_stock) }}</td>
+      <td>{{ m.unit }}</td>
+      <td class="mono">{{ "%.1f"|format(m.low_stock_threshold) }}</td>
+      <td>
+        {% if m.quantity_in_stock < 0 %}
+          <span class="stock-pill stock-zero">Negative!</span>
+        {% elif m.id in low_stock_ids %}
+          <span class="stock-pill stock-low">Low stock</span>
+        {% else %}
+          <span class="stock-pill stock-ok">OK</span>
+        {% endif %}
+      </td>
+      <td class="row-actions">
+        <form method="POST" action="{{ url_for('admin_material_restock', material_id=m.id) }}" class="quick-adjust">
+          <input type="number" name="change_qty" step="0.1" placeholder="+/- qty" required>
+          <input type="hidden" name="reason" value="">
+          <button type="submit" class="btn btn-brass btn-sm">Adjust</button>
+        </form>
+        <a href="{{ url_for('admin_material_edit', material_id=m.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+        <form method="POST" action="{{ url_for('admin_material_delete', material_id=m.id) }}" onsubmit="return confirm('Delete {{ m.name }}? This cannot be undone.');" style="display:inline;">
+          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state" style="margin-bottom: 2rem;">
+  <h3>No raw materials tracked yet</h3>
+  <p>Add fabric, buttons, thread, or anything you want to track stock for.</p>
+  <a href="{{ url_for('admin_material_new') }}" class="btn btn-primary" style="margin-top:1rem;">+ Add Raw Material</a>
+</div>
+{% endif %}
+
+<h3>Finished goods (ready-made stock)</h3>
+<p class="muted-note" style="margin-top:-0.5rem; margin-bottom:1rem;">This is separate from custom orders — it's stock you can sell off-the-rack right away.</p>
+{% if finished_goods %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>Item</th><th>Category</th><th>Ready-made stock</th><th>Status</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for item in finished_goods %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>{{ item.category }}</td>
+      <td class="mono">{{ "%.0f"|format(item.finished_stock_qty) }}</td>
+      <td>
+        {% if item.finished_stock_qty <= 0 %}
+          <span class="stock-pill stock-zero">Out of stock</span>
+        {% elif item.finished_stock_qty <= 3 %}
+          <span class="stock-pill stock-low">Low</span>
+        {% else %}
+          <span class="stock-pill stock-ok">In stock</span>
+        {% endif %}
+      </td>
+      <td><a href="{{ url_for('admin_catalog_edit', item_id=item.id) }}" class="btn btn-secondary btn-sm">Adjust stock</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No catalog items yet</h3>
+  <p>Add cloths to your catalog first — then set their ready-made stock from the catalog edit page.</p>
+</div>
+{% endif %}
+
+{% endblock %}

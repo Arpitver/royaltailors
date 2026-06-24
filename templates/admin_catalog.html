@@ -1,0 +1,65 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Manage Cloths{% endblock %}
+{% block content %}
+
+<div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 1.4rem;">
+  <p style="color: var(--muted); margin:0;">These items appear on your public catalog and in the order form.</p>
+  <a href="{{ url_for('admin_catalog_new') }}" class="btn btn-primary btn-sm">+ Add Cloth/Item</a>
+</div>
+
+{% if items %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th></th><th>Name</th><th>Category</th><th>Price</th><th>Ready stock</th><th>Status</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>
+        {% if item.image_filename %}
+          <img src="{{ url_for('uploaded_file', filename=item.image_filename) }}" class="thumb" alt="">
+        {% else %}
+          <div class="thumb"></div>
+        {% endif %}
+      </td>
+      <td>{{ item.name }}</td>
+      <td>{{ item.category }}</td>
+      <td class="mono">₹{{ "%.2f"|format(item.price) }}</td>
+      <td>
+        {% if item.finished_stock_qty <= 0 %}
+          <span class="stock-pill stock-zero">{{ item.finished_stock_qty|int }}</span>
+        {% elif item.finished_stock_qty <= 3 %}
+          <span class="stock-pill stock-low">{{ item.finished_stock_qty|int }}</span>
+        {% else %}
+          <span class="stock-pill stock-ok">{{ item.finished_stock_qty|int }}</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if item.is_active %}
+          <span class="badge-status status-Ready">Active</span>
+        {% else %}
+          <span class="badge-status status-Pending">Hidden</span>
+        {% endif %}
+      </td>
+      <td class="row-actions">
+        <a href="{{ url_for('admin_catalog_edit', item_id=item.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+        <a href="{{ url_for('admin_catalog_recipe', item_id=item.id) }}" class="btn btn-brass btn-sm">Recipe</a>
+        <form method="POST" action="{{ url_for('admin_catalog_delete', item_id=item.id) }}" onsubmit="return confirm('Delete {{ item.name }}? This cannot be undone.');" style="display:inline;">
+          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No cloths added yet</h3>
+  <p>Add your first item so customers can browse it and you can select it when creating orders.</p>
+  <a href="{{ url_for('admin_catalog_new') }}" class="btn btn-primary" style="margin-top:1rem;">+ Add Cloth/Item</a>
+</div>
+{% endif %}
+
+{% endblock %}

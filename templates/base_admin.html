@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin{% endblock %} · Tailor Shop Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="{{ url_for('admin_dashboard') }}" class="brand">✂<span class="needle"> </span>Admin</a>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'admin_dashboard' }}">Dashboard</a>
+
+      <div class="section-label">Orders</div>
+      <a href="{{ url_for('admin_orders_new') }}" class="{{ 'active' if request.endpoint == 'admin_orders_new' }}">+ New Custom Order</a>
+      <a href="{{ url_for('admin_orders_sell_ready_made') }}" class="{{ 'active' if request.endpoint == 'admin_orders_sell_ready_made' }}">+ Sell Ready-Made</a>
+      <a href="{{ url_for('admin_orders') }}" class="{{ 'active' if request.endpoint in ['admin_orders','admin_order_detail'] }}">All Orders</a>
+
+      <div class="section-label">Catalog</div>
+      <a href="{{ url_for('admin_catalog') }}" class="{{ 'active' if request.endpoint in ['admin_catalog','admin_catalog_edit','admin_catalog_recipe'] }}">Manage Cloths</a>
+      <a href="{{ url_for('admin_catalog_new') }}" class="{{ 'active' if request.endpoint == 'admin_catalog_new' }}">+ Add Cloth/Item</a>
+
+      <div class="section-label">Warehouse</div>
+      <a href="{{ url_for('admin_inventory') }}" class="{{ 'active' if request.endpoint == 'admin_inventory' }}">
+        Raw Materials &amp; Stock
+        {% if g.get('sidebar_low_stock_count') %}<span class="nav-badge">{{ g.sidebar_low_stock_count }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('admin_material_new') }}" class="{{ 'active' if request.endpoint == 'admin_material_new' }}">+ Add Raw Material</a>
+      <a href="{{ url_for('admin_inventory_movements') }}" class="{{ 'active' if request.endpoint == 'admin_inventory_movements' }}">Stock Movement Log</a>
+
+      <div class="section-label">Shop</div>
+      <a href="{{ url_for('admin_settings') }}" class="{{ 'active' if request.endpoint == 'admin_settings' }}">Settings</a>
+      <a href="{{ url_for('admin_whatsapp_log') }}" class="{{ 'active' if request.endpoint == 'admin_whatsapp_log' }}">WhatsApp Log</a>
+      <a href="{{ url_for('public_home') }}" target="_blank">View Public Site ↗</a>
+      <a href="{{ url_for('admin_logout') }}">Log out</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h2 style="margin:0; font-size:1.3rem;">{% block page_title %}Dashboard{% endblock %}</h2>
+      <span class="who">Logged in as {{ session.get('admin_username', '') }}</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack" style="padding: 1.2rem 2rem 0; max-width: none;">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="shell-wide">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+</body>
+</html>

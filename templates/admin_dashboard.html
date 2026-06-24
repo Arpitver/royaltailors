@@ -1,0 +1,66 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if low_stock %}
+<div class="card" style="border-left: 4px solid var(--danger); margin-bottom: 1.6rem;">
+  <h3 style="margin-top:0; color: var(--danger);">⚠ Low stock alert</h3>
+  <p class="muted-note" style="margin-bottom: 0.8rem;">These raw materials are at or below their alert threshold:</p>
+  <div>
+    {% for m in low_stock %}
+    <span class="recipe-chip" style="border-color: var(--danger);">
+      <span class="qty" style="color: var(--danger);">{{ "%.1f"|format(m.quantity_in_stock) }}</span> {{ m.unit }} {{ m.name }} left
+    </span>
+    {% endfor %}
+  </div>
+  <a href="{{ url_for('admin_inventory') }}" class="btn btn-danger btn-sm" style="margin-top:1rem;">Restock now</a>
+</div>
+{% endif %}
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num">{{ stats.total_orders }}</div><div class="lbl">Total Orders</div></div>
+  <div class="stat-card accent-brass"><div class="num">{{ stats.pending }}</div><div class="lbl">Pending</div></div>
+  <div class="stat-card accent-maroon"><div class="num">{{ stats.stitching }}</div><div class="lbl">Stitching</div></div>
+  <div class="stat-card accent-forest"><div class="num">{{ stats.ready }}</div><div class="lbl">Ready</div></div>
+  <div class="stat-card"><div class="num">{{ stats.delivered }}</div><div class="lbl">Delivered</div></div>
+  <div class="stat-card"><div class="num">{{ stats.total_items }}</div><div class="lbl">Catalog Items</div></div>
+  <div class="stat-card {% if low_stock %}accent-danger{% endif %}"><div class="num">{{ stats.total_materials }}</div><div class="lbl">Raw Materials</div></div>
+</div>
+
+<div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 1rem; gap: 0.6rem; flex-wrap: wrap;">
+  <h3 style="margin:0;">Recent orders</h3>
+  <div style="display:flex; gap:0.6rem;">
+    <a href="{{ url_for('admin_orders_sell_ready_made') }}" class="btn btn-secondary btn-sm">+ Sell Ready-Made</a>
+    <a href="{{ url_for('admin_orders_new') }}" class="btn btn-primary btn-sm">+ New Custom Order</a>
+  </div>
+</div>
+
+{% if recent_orders %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>Token</th><th>Customer</th><th>Item</th><th>Type</th><th>Status</th><th>WhatsApp</th><th></th>
+  </tr></thead>
+  <tbody>
+    {% for o in recent_orders %}
+    <tr>
+      <td class="mono">{{ o.token_number }}</td>
+      <td>{{ o.customer_name }}</td>
+      <td>{{ o.cloth_name_snapshot }}</td>
+      <td>{{ o.order_type }}</td>
+      <td><span class="badge-status status-{{ o.status }}">{{ o.status }}</span></td>
+      <td>{{ "✅ Sent" if o.whatsapp_sent else "⏳ Not sent" }}</td>
+      <td><a href="{{ url_for('admin_order_detail', order_id=o.id) }}" class="btn btn-secondary btn-sm">View</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No orders yet</h3>
+  <p>Create your first order to get started.</p>
+</div>
+{% endif %}
+
+{% endblock %}

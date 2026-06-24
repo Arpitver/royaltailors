@@ -1,0 +1,53 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Sell Ready-Made Item{% endblock %}
+{% block content %}
+
+<p class="muted-note" style="margin-top:-0.5rem;">For off-the-rack sales — no measurements needed, no stitching required. This deducts from ready-made stock, not raw materials.</p>
+
+{% if not items %}
+<div class="empty-state">
+  <h3>No ready-made stock available</h3>
+  <p>Add ready-made stock to a catalog item first (Catalog → Edit item → Adjust stock).</p>
+  <a href="{{ url_for('admin_catalog') }}" class="btn btn-primary" style="margin-top:1rem;">Go to Catalog</a>
+</div>
+{% else %}
+
+<div class="card" style="max-width: 620px;">
+<form method="POST">
+  <div class="form-grid">
+    <div class="field">
+      <label for="customer_name">Customer name</label>
+      <input type="text" id="customer_name" name="customer_name" value="{{ form.customer_name or '' }}" required autofocus>
+    </div>
+    <div class="field">
+      <label for="customer_phone">Phone number (WhatsApp)</label>
+      <input type="text" id="customer_phone" name="customer_phone" value="{{ form.customer_phone or '' }}" required>
+    </div>
+
+    <div class="field full">
+      <label for="cloth_item_id">Item</label>
+      <select id="cloth_item_id" name="cloth_item_id" required>
+        <option value="">— Select an item —</option>
+        {% for c in items %}
+          <option value="{{ c.id }}" {% if form.cloth_item_id|string == c.id|string %}selected{% endif %}>
+            {{ c.name }} — ₹{{ "%.2f"|format(c.price) }} ({{ c.finished_stock_qty|int }} in stock)
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="quantity">Quantity</label>
+      <input type="number" id="quantity" name="quantity" min="1" step="1" value="{{ form.quantity or '1' }}" required>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Record sale &amp; send WhatsApp slip</button>
+    <a href="{{ url_for('admin_orders') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+</div>
+
+{% endif %}
+{% endblock %}

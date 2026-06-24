@@ -1,0 +1,50 @@
+{% extends "base_admin.html" %}
+{% block page_title %}WhatsApp Send Log{% endblock %}
+{% block content %}
+
+<div class="card" style="margin-bottom: 1.4rem;">
+  <h3 style="margin-top:0;">Current sending method</h3>
+  <p>
+    <span class="badge-status status-Ready" style="text-transform:none;">{{ method }}</span>
+  </p>
+  {% if method == 'pywhatkit' %}
+  <p style="color: var(--muted); font-size: 0.88rem;">
+    Free, browser-based. Check this log if a customer says they didn't get their slip —
+    "BROWSER STEP COMPLETED" means the automation ran without crashing, but does
+    <strong>not</strong> guarantee WhatsApp delivered it. Always glance at the screen when an
+    order is created to confirm the message actually appeared in the chat.
+  </p>
+  {% else %}
+  <p style="color: var(--muted); font-size: 0.88rem;">
+    Official Cloud API. "SUCCESS" here means WhatsApp's servers accepted the message for delivery.
+  </p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Recent send attempts</h3>
+  {% if log_lines %}
+  <div class="table-wrap" style="max-height: 480px; overflow-y: auto;">
+    <table>
+      <tbody>
+        {% for line in log_lines %}
+        <tr>
+          <td class="mono" style="font-size: 0.8rem; white-space: pre-wrap;
+            {% if 'FAILED' in line %}color: var(--danger);
+            {% elif 'SUCCESS' in line %}color: var(--forest);
+            {% elif 'BROWSER STEP COMPLETED' in line %}color: var(--brass);
+            {% endif %}">{{ line }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No send attempts logged yet</h3>
+    <p>This fills up as orders are created and WhatsApp slips are sent.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

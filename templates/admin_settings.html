@@ -1,0 +1,48 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; max-width: 900px;">
+
+  <div class="card">
+    <h3 style="margin-top:0;">Shop details</h3>
+    <p style="color:var(--muted); font-size:0.85rem;">This appears on the public site and on every WhatsApp slip.</p>
+    <form method="POST" action="{{ url_for('admin_settings') }}">
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="shop_name">Shop name</label>
+        <input type="text" id="shop_name" name="shop_name" value="{{ shop.shop_name }}" required>
+      </div>
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="shop_address">Shop address</label>
+        <input type="text" id="shop_address" name="shop_address" value="{{ shop.shop_address }}">
+      </div>
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="shop_phone">Shop contact number</label>
+        <input type="text" id="shop_phone" name="shop_phone" value="{{ shop.shop_phone }}">
+      </div>
+      <button type="submit" class="btn btn-primary">Save shop details</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Change password</h3>
+    <form method="POST" action="{{ url_for('admin_change_password') }}">
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="current_password">Current password</label>
+        <input type="password" id="current_password" name="current_password" required>
+      </div>
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="new_password">New password</label>
+        <input type="password" id="new_password" name="new_password" required minlength="6">
+      </div>
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="confirm_password">Confirm new password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary">Change password</button>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

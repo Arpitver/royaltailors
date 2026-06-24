@@ -1,0 +1,47 @@
+{% extends "base_admin.html" %}
+{% block page_title %}{{ 'Edit Raw Material' if material else 'Add Raw Material' }}{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width: 560px;">
+<form method="POST">
+  <div class="field" style="margin-bottom: 1rem;">
+    <label for="name">Material name</label>
+    <input type="text" id="name" name="name" placeholder="e.g. Cotton Fabric (White), Coconut Buttons, Polyester Thread" value="{{ material.name if material else '' }}" required autofocus>
+  </div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="unit">Unit</label>
+      <select id="unit" name="unit">
+        {% for u in ['meters', 'pcs', 'kg', 'rolls', 'spools', 'cards'] %}
+          <option value="{{ u }}" {% if material and material.unit == u %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if not material %}
+    <div class="field">
+      <label for="quantity_in_stock">Starting stock quantity</label>
+      <input type="number" id="quantity_in_stock" name="quantity_in_stock" step="0.1" min="0" value="0">
+    </div>
+    {% endif %}
+
+    <div class="field {% if material %}full{% endif %}">
+      <label for="low_stock_threshold">Low-stock alert threshold</label>
+      <input type="number" id="low_stock_threshold" name="low_stock_threshold" step="0.1" min="0" value="{{ material.low_stock_threshold if material else '0' }}">
+      <div class="help-text">You'll get a warning on the dashboard when stock drops to or below this amount.</div>
+    </div>
+  </div>
+
+  {% if material %}
+  <div class="help-text" style="margin-top:0.8rem;">To change the current stock quantity, use "Adjust" from the Raw Materials list — that way it's logged in the stock movement history.</div>
+  {% endif %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ 'Save changes' if material else 'Add material' }}</button>
+    <a href="{{ url_for('admin_inventory') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+</div>
+
+{% endblock %}

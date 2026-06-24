@@ -1,0 +1,41 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Stock Movement Log{% endblock %}
+{% block content %}
+
+<div class="pill-row">
+  <a href="{{ url_for('admin_inventory_movements') }}" class="pill {% if item_type == 'All' %}active{% endif %}">All</a>
+  <a href="{{ url_for('admin_inventory_movements', item_type='raw_material') }}" class="pill {% if item_type == 'raw_material' %}active{% endif %}">Raw Materials</a>
+  <a href="{{ url_for('admin_inventory_movements', item_type='finished_good') }}" class="pill {% if item_type == 'finished_good' %}active{% endif %}">Finished Goods</a>
+</div>
+
+{% if movements %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>When</th><th>Type</th><th>Item</th><th>Change</th><th>New total</th><th>Reason</th><th>Reference</th>
+  </tr></thead>
+  <tbody>
+    {% for m in movements %}
+    <tr>
+      <td class="mono" style="font-size:0.8rem; white-space:nowrap;">{{ m.created_at[:16].replace('T', ' ') }}</td>
+      <td>{{ "Raw material" if m.item_type == "raw_material" else "Finished good" }}</td>
+      <td>{{ m.item_name_snapshot }}</td>
+      <td class="mono" style="color: {% if m.change_qty > 0 %}var(--forest){% else %}var(--danger){% endif %};">
+        {{ "+" if m.change_qty > 0 }}{{ "%.1f"|format(m.change_qty) }}
+      </td>
+      <td class="mono">{{ "%.1f"|format(m.resulting_qty) }}</td>
+      <td>{{ m.reason }}</td>
+      <td class="mono">{{ m.reference or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No stock movements yet</h3>
+  <p>This fills up as you add stock, create orders, or sell ready-made items.</p>
+</div>
+{% endif %}
+
+{% endblock %}

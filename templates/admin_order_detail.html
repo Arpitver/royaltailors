@@ -1,0 +1,94 @@
+{% extends "base_admin.html" %}
+{% block page_title %}Order {{ order.token_number }}{% endblock %}
+{% block content %}
+
+<div style="display:grid; grid-template-columns: 1fr 420px; gap: 2rem; align-items:start;">
+
+  <div class="card">
+    <h3 style="margin-top:0;">Order details</h3>
+    <div class="tag-row"><span>Type</span><span>{{ order.order_type }}</span></div>
+    <div class="tag-row"><span>Customer</span><span>{{ order.customer_name }}</span></div>
+    <div class="tag-row"><span>Phone</span><span class="mono">{{ order.customer_phone }}</span></div>
+    <div class="tag-row"><span>Item</span><span>{{ order.cloth_name_snapshot }}</span></div>
+    <div class="tag-row"><span>Price</span><span>₹{{ "%.2f"|format(order.price_snapshot) }}</span></div>
+    <div class="tag-row"><span>Order date</span><span>{{ order.order_date }}</span></div>
+    <div class="tag-row"><span>Delivery date</span><span>{{ order.delivery_date or "—" }}</span></div>
+    <div class="tag-row"><span>WhatsApp sent</span><span>{{ "Yes" if order.whatsapp_sent else "No" }}</span></div>
+
+    {% set measures = [('Chest', order.chest), ('Waist', order.waist), ('Hip', order.hip), ('Length', order.length), ('Shoulder', order.shoulder), ('Sleeve', order.sleeve), ('Collar', order.collar)] %}
+    {% if measures|selectattr('1')|list %}
+    <div class="tag-measurements" style="margin-top:1.2rem;">
+      <h4>Measurements</h4>
+      <div class="measure-grid">
+        {% for label, val in measures %}
+          {% if val %}
+          <div class="measure-chip"><span class="val">{{ val }}"</span><span class="lbl">{{ label }}</span></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if order.extra_notes %}
+    <div style="margin-top:1.2rem;">
+      <h4 style="font-size:0.85rem; color: var(--muted); text-transform:uppercase; letter-spacing:0.05em;">Notes</h4>
+      <p>{{ order.extra_notes }}</p>
+    </div>
+    {% endif %}
+
+    <hr style="border:none; border-top:1px solid var(--cream-dim); margin: 1.4rem 0;">
+
+    <h4 style="margin-bottom:0.7rem;">Update status</h4>
+    <form method="POST" action="{{ url_for('admin_order_status', order_id=order.id) }}" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+      <select name="status" style="width:auto;">
+        {% for s in ['Pending', 'Stitching', 'Ready', 'Delivered'] %}
+          <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Update</button>
+    </form>
+
+    <div style="margin-top:1.2rem; display:flex; gap:0.7rem;">
+      <form method="POST" action="{{ url_for('admin_order_resend', order_id=order.id) }}">
+        <button type="submit" class="btn btn-brass btn-sm">Resend WhatsApp slip</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin_order_delete', order_id=order.id) }}" onsubmit="return confirm('Delete this order permanently?');">
+        <button type="submit" class="btn btn-danger btn-sm">Delete order</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="font-size:0.95rem; color: var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.8rem;">Slip preview</h3>
+    <div class="fabric-tag">
+      <div class="tag-shop">{{ shop.shop_name }}</div>
+      <div class="tag-shop-sub">{{ shop.shop_address }}</div>
+      <div class="tag-token">{{ order.token_number }}</div>
+
+      <div class="tag-row"><span>Customer</span><span>{{ order.customer_name }}</span></div>
+      <div class="tag-row"><span>Item</span><span>{{ order.cloth_name_snapshot }}</span></div>
+      <div class="tag-row"><span>Price</span><span>₹{{ "%.2f"|format(order.price_snapshot) }}</span></div>
+      <div class="tag-row"><span>Order date</span><span>{{ order.order_date }}</span></div>
+      {% if order.delivery_date %}
+      <div class="tag-row"><span>Delivery date</span><span>{{ order.delivery_date }}</span></div>
+      {% endif %}
+
+      {% if measures|selectattr('1')|list %}
+      <div class="tag-measurements">
+        <h4>Measurements</h4>
+        <div class="measure-grid">
+          {% for label, val in measures %}
+            {% if val %}
+            <div class="measure-chip"><span class="val">{{ val }}"</span><span class="lbl">{{ label }}</span></div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <span class="tag-status-badge status-{{ order.status }}">{{ order.status }}</span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

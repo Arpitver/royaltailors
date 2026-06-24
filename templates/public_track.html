@@ -1,0 +1,48 @@
+{% extends "base_public.html" %}
+{% block content %}
+
+<div class="shell" style="max-width: 640px;">
+  <h2 style="text-align:center;">Track your order</h2>
+  <p style="text-align:center; color: var(--muted); margin-bottom: 1.8rem;">Enter your token number and the phone number used at the shop.</p>
+
+  <form method="GET" action="{{ url_for('public_track') }}" class="card" style="margin-bottom: 2rem;">
+    <div class="form-grid">
+      <div class="field">
+        <label for="token">Token number</label>
+        <input type="text" id="token" name="token" placeholder="TLR-2026-X7K9" value="{{ token }}" required>
+      </div>
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input type="text" id="phone" name="phone" placeholder="9876543210" value="{{ phone }}" required>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Find my order</button>
+    </div>
+  </form>
+
+  {% if searched %}
+    {% if order %}
+      <div class="fabric-tag">
+        <div class="tag-shop">{{ order.cloth_name_snapshot }}</div>
+        <div class="tag-shop-sub">Order for {{ order.customer_name }}</div>
+        <div class="tag-token">{{ order.token_number }}</div>
+
+        <div class="tag-row"><span>Price</span><span>₹{{ "%.2f"|format(order.price_snapshot) }}</span></div>
+        <div class="tag-row"><span>Order date</span><span>{{ order.order_date }}</span></div>
+        {% if order.delivery_date %}
+        <div class="tag-row"><span>Delivery date</span><span>{{ order.delivery_date }}</span></div>
+        {% endif %}
+
+        <span class="tag-status-badge status-{{ order.status }}">{{ order.status }}</span>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No matching order found</h3>
+        <p>Double check your token number and phone number, then try again.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% endblock %}

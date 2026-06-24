@@ -1,0 +1,86 @@
+{% extends "base_admin.html" %}
+{% block page_title %}{{ 'Edit Cloth/Item' if item else 'Add Cloth/Item' }}{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width: 640px;">
+<form method="POST" enctype="multipart/form-data">
+  <div class="form-grid">
+    <div class="field full">
+      <label for="name">Cloth / item name</label>
+      <input type="text" id="name" name="name" placeholder="e.g. Cotton Kurta, Formal Shirt, Sherwani" value="{{ item.name if item else '' }}" required>
+    </div>
+
+    <div class="field">
+      <label for="category">Category</label>
+      <input type="text" id="category" name="category" placeholder="e.g. Shirts, Suits, Kurta" value="{{ item.category if item else '' }}">
+    </div>
+
+    <div class="field">
+      <label for="price">Price (₹)</label>
+      <input type="number" id="price" name="price" step="0.01" min="0" placeholder="0.00" value="{{ item.price if item else '' }}" required>
+    </div>
+
+    {% if not item %}
+    <div class="field">
+      <label for="finished_stock_qty">Starting ready-made stock</label>
+      <input type="number" id="finished_stock_qty" name="finished_stock_qty" step="1" min="0" value="0">
+      <div class="help-text">Leave at 0 if this is custom-stitched only, no off-the-rack stock.</div>
+    </div>
+    {% endif %}
+
+    <div class="field full">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3" placeholder="Short description shown on the public catalog">{{ item.description if item else '' }}</textarea>
+    </div>
+
+    <div class="field full">
+      <label for="image">Photo</label>
+      <input type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.webp">
+      <div class="help-text">JPG, PNG or WEBP. Optional, but customers respond better to photos.</div>
+      {% if item and item.image_filename %}
+        <img src="{{ url_for('uploaded_file', filename=item.image_filename) }}" style="margin-top:0.6rem; max-width:140px; border-radius:4px;" alt="">
+      {% endif %}
+    </div>
+
+    {% if item %}
+    <div class="field full">
+      <label style="display:flex; align-items:center; gap:0.5rem; font-weight:500;">
+        <input type="checkbox" name="is_active" style="width:auto;" {% if item.is_active %}checked{% endif %}>
+        Show on public catalog
+      </label>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ 'Save changes' if item else 'Add to catalog' }}</button>
+    <a href="{{ url_for('admin_catalog') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+</div>
+
+{% if item %}
+<div class="card" style="max-width: 640px; margin-top: 1.6rem;">
+  <h3 style="margin-top:0;">Ready-made stock</h3>
+  <p class="muted-note">Currently: <strong class="mono">{{ item.finished_stock_qty|int }}</strong> in stock.</p>
+  <form method="POST" action="{{ url_for('admin_catalog_stock_adjust', item_id=item.id) }}" class="inline-form">
+    <div class="field" style="max-width:160px;">
+      <label for="change_qty">Add / remove</label>
+      <input type="number" id="change_qty" name="change_qty" step="1" placeholder="e.g. 5 or -2" required>
+    </div>
+    <div class="field">
+      <label for="reason">Reason (optional)</label>
+      <input type="text" id="reason" name="reason" placeholder="e.g. New batch from tailor, damaged item removed">
+    </div>
+    <button type="submit" class="btn btn-brass">Update stock</button>
+  </form>
+</div>
+
+<div class="card" style="max-width: 640px; margin-top: 1.4rem;">
+  <h3 style="margin-top:0;">Raw material recipe</h3>
+  <p class="muted-note">Controls what gets auto-deducted from raw stock when a custom order is placed for this item.</p>
+  <a href="{{ url_for('admin_catalog_recipe', item_id=item.id) }}" class="btn btn-secondary">Manage recipe →</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base_admin.html" %}
+{% block page_title %}New Order{% endblock %}
+{% block content %}
+
+{% if not cloth_items %}
+<div class="empty-state">
+  <h3>Add at least one cloth/item first</h3>
+  <p>You need items in your catalog before you can create an order.</p>
+  <a href="{{ url_for('admin_catalog_new') }}" class="btn btn-primary" style="margin-top:1rem;">+ Add Cloth/Item</a>
+</div>
+{% else %}
+
+<div class="card" style="max-width: 720px;">
+<form method="POST">
+  <fieldset style="margin-bottom: 1.4rem;">
+    <legend>Customer</legend>
+    <div class="form-grid" style="margin-top: 0.6rem;">
+      <div class="field">
+        <label for="customer_name">Customer name</label>
+        <input type="text" id="customer_name" name="customer_name" placeholder="e.g. Rahul Sharma" value="{{ form.customer_name or '' }}" required autofocus>
+      </div>
+      <div class="field">
+        <label for="customer_phone">Phone number (WhatsApp)</label>
+        <input type="text" id="customer_phone" name="customer_phone" placeholder="9876543210" value="{{ form.customer_phone or '' }}" required>
+        <div class="help-text">Slip will be sent to this number via WhatsApp.</div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset style="margin-bottom: 1.4rem;">
+    <legend>Cloth / Item</legend>
+    <div class="form-grid" style="margin-top: 0.6rem;">
+      <div class="field full">
+        <label for="cloth_item_id">Which cloth needs to be stitched?</label>
+        <select id="cloth_item_id" name="cloth_item_id" required>
+          <option value="">— Select an item —</option>
+          {% for c in cloth_items %}
+            <option value="{{ c.id }}" {% if form.cloth_item_id|string == c.id|string %}selected{% endif %}>
+              {{ c.name }} ({{ c.category }}) — ₹{{ "%.2f"|format(c.price) }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="delivery_date">Delivery date</label>
+        <input type="date" id="delivery_date" name="delivery_date" value="{{ form.delivery_date or '' }}">
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset style="margin-bottom: 1.4rem;">
+    <legend>Measurements (inches)</legend>
+    <div class="form-grid" style="margin-top: 0.6rem;">
+      <div class="field"><label for="chest">Chest</label><input type="text" id="chest" name="chest" value="{{ form.chest or '' }}"></div>
+      <div class="field"><label for="waist">Waist</label><input type="text" id="waist" name="waist" value="{{ form.waist or '' }}"></div>
+      <div class="field"><label for="hip">Hip</label><input type="text" id="hip" name="hip" value="{{ form.hip or '' }}"></div>
+      <div class="field"><label for="length">Length</label><input type="text" id="length" name="length" value="{{ form.length or '' }}"></div>
+      <div class="field"><label for="shoulder">Shoulder</label><input type="text" id="shoulder" name="shoulder" value="{{ form.shoulder or '' }}"></div>
+      <div class="field"><label for="sleeve">Sleeve</label><input type="text" id="sleeve" name="sleeve" value="{{ form.sleeve or '' }}"></div>
+      <div class="field"><label for="collar">Collar</label><input type="text" id="collar" name="collar" value="{{ form.collar or '' }}"></div>
+    </div>
+  </fieldset>
+
+  <div class="field full" style="margin-bottom: 1.6rem;">
+    <label for="extra_notes">Extra notes</label>
+    <textarea id="extra_notes" name="extra_notes" rows="2" placeholder="e.g. Slim fit, extra pocket, matching buttons">{{ form.extra_notes or '' }}</textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Create order &amp; send WhatsApp slip</button>
+    <a href="{{ url_for('admin_orders') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+</div>
+
+{% endif %}
+{% endblock %}
